@@ -1,10 +1,9 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import Link from "next/link"
 import { toast } from "sonner"
-import { signin } from "@/lib/auth"
+import { useAuth } from "@/components/auth-provider"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -23,6 +22,15 @@ export default function SignInPage() {
   const [password, setPassword] = useState("")
   const [loading, setLoading] = useState(false)
   const router = useRouter()
+  const { signin } = useAuth()
+
+  useEffect(() => {
+    fetch("/api/auth/setup-status")
+      .then((response) => response.json())
+      .then(({ needsSetup }) => {
+        if (needsSetup) router.replace("/signup")
+      })
+  }, [router])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -30,7 +38,8 @@ export default function SignInPage() {
     try {
       await signin(email, password)
       toast.success("登录成功")
-      router.push("/books")
+      router.replace("/books")
+      router.refresh()
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "登录失败")
     } finally {
@@ -86,15 +95,7 @@ export default function SignInPage() {
                 "登录"
               )}
             </Button>
-            <p className="text-center text-sm text-muted-foreground">
-              还没有账号？{" "}
-              <Link
-                href="/signup"
-                className="font-medium text-primary hover:underline"
-              >
-                立即注册
-              </Link>
-            </p>
+
           </CardFooter>
         </form>
       </Card>

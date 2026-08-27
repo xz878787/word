@@ -1,36 +1,94 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# danci
+next.js 单词后台管理系统和h5 应用开发
 
-## Getting Started
+## 应用形式
+- 后台管理系统 
+- h5应用
+- 多端开发
+## 亮点
+- 数据清洗 
+github 高星的 单词资料库 
+数据清洗 （选择、格式化、审核）
+- supabase 云端类psql数据库
+  关系型数据库
+- 支持向量数据库
+- 云端 BASS 数据库 
+  Backend as a service 
+- ORM 
+  不用写sql, 不用做数据库的底层处理 
+  对象关系映射
+  todo.save() 保存
+  对象和数据库一行记录 对应起来 
 
-First, run the development server:
+## 后台管理系统 
+### 单词书管理
+维护单词书，包括单词书的创建、删除、更新、查询等操作。
+交给小编管理员 
+### 管理员管理
+- 注册一个超级管理员， 一个人 
+- 添加管理员 
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+/ -> 注册超级管机员页面 -> 登录 
+/ -> 登录页 
+      -》 跳转到单词书管理
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## shadcn/ui UI 组件库
+- 80% 前端组件业务趋同，不用
+重复造轮子，选用第三方组件库。
+- element-ui / ANT Design
+- shadcn 定制性很好，tailwindcss 配合使用
+  语义化， ai 友好
+  按需加载
+- 目录在 components/ui 目录下
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## supabase 
+BASS 数据库云服务
+性能、安全、可扩展性、部署成本
+几乎为0
+- psql embeeding + 关系数据库
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+**Conventional Commits（约定式提交）** 规范，也是目前最主流的 Git 提交信息风格。
+- feat 新增功能
+- fix 修复 bug
+- docs 文档变更
+- refactor 代码重构
+- style 样式变更
+- test 测试变更
+- chore 构建工具变更
+coding agent 内置的git 提交
 
-## Learn More
+## ORM 
 
-To learn more about Next.js, take a look at the following resources:
+- 数据库supabase 已云端创建
+.env DATABASE_URL
+- next.js 面向对象编程  Object   高级
+不同国家的人 
+User   user.save()  -> sql insert into 
+drizzle orm 映射 翻译
+psql User Table  低级 sql
+- drizzle 接手数据库  .env
+不需要建表， 建立schema  映射的就是数据表
+migrate 数据表迁移 
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## drizzle 
+ORM 工具 一种， 一系列的
+包和命令
+-db目录
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+链接并返回db 
+- 配套一系列的脚本
+  - generate 生成数据库
 
-## Deploy on Vercel
+  数据库加表， 改字段， 添索引等
+  多一个schema 文件
+  - migrate 数据库迁移
+  - push 数据同步
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+  ## words 表
+  github 下载  zip-> json 文件  (178kb)
+    想创建一个words 表， 导入这个数据?   json ->  sql/csv 直接导入数据库
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+    scripts/
+      解决一些问题 爬虫 、数据格式转换等等
+  ai来做 ? 上下文比较大， 上下文窗口限制的， token 开销
+  ai 生成一个script 脚本 ， 本地运行

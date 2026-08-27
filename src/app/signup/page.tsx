@@ -1,10 +1,10 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { toast } from "sonner"
-import { signup } from "@/lib/auth"
+import { useAuth } from "@/components/auth-provider"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -25,6 +25,15 @@ export default function SignUpPage() {
   const [confirmPassword, setConfirmPassword] = useState("")
   const [loading, setLoading] = useState(false)
   const router = useRouter()
+  const { signup } = useAuth()
+
+  useEffect(() => {
+    fetch("/api/auth/setup-status")
+      .then((response) => response.json())
+      .then(({ needsSetup }) => {
+        if (!needsSetup) router.replace("/signin")
+      })
+  }, [router])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -43,7 +52,8 @@ export default function SignUpPage() {
     try {
       await signup(name, email, password)
       toast.success("注册成功")
-      router.push("/books")
+      router.replace("/books")
+      router.refresh()
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "注册失败")
     } finally {
@@ -58,8 +68,8 @@ export default function SignUpPage() {
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground">
             <BookOpen className="h-6 w-6" />
           </div>
-          <CardTitle className="text-2xl">创建管理员账号</CardTitle>
-          <CardDescription>注册新的管理员账户</CardDescription>
+          <CardTitle className="text-2xl">创建系统管理员</CardTitle>
+          <CardDescription>初始化系统，仅可注册一次</CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit}>
           <CardContent className="space-y-4">

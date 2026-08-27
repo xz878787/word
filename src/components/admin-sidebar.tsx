@@ -2,12 +2,8 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import {
-  BookOpen,
-  Users,
-  LogOut,
-  LayoutDashboard,
-} from "lucide-react"
+import { BookOpen, LayoutDashboard, LogOut, Users } from "lucide-react"
+
 import { useAuth } from "@/components/auth-provider"
 import { cn } from "@/lib/utils"
 
@@ -16,21 +12,25 @@ const navItems = [
     title: "单词书管理",
     href: "/books",
     icon: BookOpen,
+    systemAdminOnly: false,
   },
   {
     title: "管理员管理",
     href: "/admin-users",
     icon: Users,
+    systemAdminOnly: true,
   },
 ]
 
 export function AdminSidebar() {
   const pathname = usePathname()
-  const { user, logout } = useAuth()
+  const { user, logout, isSystemAdmin } = useAuth()
+  const visibleNavItems = navItems.filter(
+    (item) => !item.systemAdminOnly || isSystemAdmin
+  )
 
   return (
-    <div className="flex h-screen w-64 flex-col border-r bg-card">
-      {/* Logo / Header */}
+    <aside className="flex h-screen w-64 shrink-0 flex-col border-r bg-card">
       <div className="flex h-16 items-center gap-3 border-b px-6">
         <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
           <LayoutDashboard className="h-5 w-5" />
@@ -38,9 +38,8 @@ export function AdminSidebar() {
         <span className="text-lg font-semibold">Word Admin</span>
       </div>
 
-      {/* Navigation */}
       <nav className="flex-1 space-y-1 overflow-y-auto p-4">
-        {navItems.map((item) => {
+        {visibleNavItems.map((item) => {
           const isActive =
             pathname === item.href || pathname.startsWith(`${item.href}/`)
           return (
@@ -61,27 +60,26 @@ export function AdminSidebar() {
         })}
       </nav>
 
-      {/* Footer with user info */}
       <div className="border-t p-4">
         <div className="flex items-center gap-3 rounded-lg p-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-muted text-muted-foreground">
             {user?.name?.charAt(0).toUpperCase() || "U"}
           </div>
-          <div className="flex-1 min-w-0">
+          <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium">{user?.name}</p>
-            <p className="truncate text-xs text-muted-foreground">
-              {user?.email}
-            </p>
+            <p className="truncate text-xs text-muted-foreground">{user?.email}</p>
           </div>
           <button
-            onClick={logout}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive hover:text-destructive-foreground transition-colors"
+            type="button"
+            onClick={() => void logout()}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive hover:text-destructive-foreground"
             title="退出登录"
+            aria-label="退出登录"
           >
             <LogOut className="h-4 w-4" />
           </button>
         </div>
       </div>
-    </div>
+    </aside>
   )
 }

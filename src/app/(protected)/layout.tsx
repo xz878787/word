@@ -1,24 +1,29 @@
 "use client"
 
+import { useEffect } from "react"
+import { usePathname, useRouter } from "next/navigation"
+
 import { AdminSidebar } from "@/components/admin-sidebar"
 import { useAuth } from "@/components/auth-provider"
-import { useRouter, usePathname } from "next/navigation"
-import { useEffect } from "react"
 
 export default function ProtectedLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
-  const { user, loading } = useAuth()
+  const { user, loading, isSystemAdmin } = useAuth()
   const router = useRouter()
   const pathname = usePathname()
+  const cannotAccessAdminUsers = pathname.startsWith("/admin-users") && !isSystemAdmin
 
   useEffect(() => {
-    if (!loading && !user) {
+    if (loading) return
+    if (!user) {
       router.replace("/signin")
+    } else if (cannotAccessAdminUsers) {
+      router.replace("/books")
     }
-  }, [user, loading, router])
+  }, [user, loading, cannotAccessAdminUsers, router])
 
   if (loading) {
     return (
@@ -28,15 +33,13 @@ export default function ProtectedLayout({
     )
   }
 
-  if (!user) {
-    return null
-  }
+  if (!user || cannotAccessAdminUsers) return null
 
   return (
     <div className="flex h-screen bg-muted/30">
       <AdminSidebar />
-      <main className="flex-1 overflow-y-auto">
-        <div className="p-6">{children}</div>
+      <main className="min-w-0 flex-1 overflow-y-auto">
+        <div className="p-4 md:p-6">{children}</div>
       </main>
     </div>
   )
