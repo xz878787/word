@@ -92,3 +92,7 @@ ORM 工具 一种， 一系列的
       解决一些问题 爬虫 、数据格式转换等等
   ai来做 ? 上下文比较大， 上下文窗口限制的， token 开销
   ai 生成一个script 脚本 ， 本地运行
+
+  ## cascade 级联删除
+  外键声明后面加上
+  on delete cascade
